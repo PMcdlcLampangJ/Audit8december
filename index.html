@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turtle Diagram Audit - ศูนย์ศึกษาและพัฒนาชุมชนลำปาง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c2622;
+    --muted: #5d6b65;
+    --line: #d9e1dc;
+    --bg: #e9eeeb;
+    --paper: #ffffff;
+
+    --forest-900: #123327;
+    --forest-800: #1a4535;
+    --forest-700: #245a46;
+    --forest-100: #e3eee7;
+    --forest-50:  #f3f8f5;
+
+    --teak: #a9772a;
+    --teak-100: #f4e9d4;
+    --teak-50:  #fbf6ec;
+
+    --indigo: #2d5a78;
+    --indigo-100: #dde8f0;
+    --indigo-50:  #f1f6fa;
+
+    --ok: #17703c;   --ok-bg: #e4f4ea;
+    --warn: #995a06; --warn-bg: #fcf0dc;
+    --bad: #a3261c;  --bad-bg: #fbe7e5;
+
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 28px 20px 48px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1220px;
+    margin: 0 auto;
+    background: var(--paper);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 2px rgba(18,51,39,.06), 0 12px 40px rgba(18,51,39,.10);
+    overflow: hidden;
+  }
+
+  /* ---------- Header ---------- */
+  .hero {
+    position: relative;
+    background: var(--forest-900);
+    color: #fff;
+    padding: 30px 40px 28px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    overflow: hidden;
+  }
+  /* a faint turtle-shell hexagon tiling, the one decorative motif */
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16z M28 64v33' fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-size: 56px 97px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 85%);
+            mask-image: linear-gradient(90deg, transparent 30%, #000 85%);
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+  .emblem {
+    flex: 0 0 auto;
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--teak);
+    display: grid; place-items: center;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.08);
+  }
+  .emblem svg { width: 36px; height: 36px; }
+  .hero-text { flex: 1 1 420px; min-width: 0; }
+  .hero-org {
+    margin: 0;
+    font-size: .95rem;
+    color: #b9d3c6;
+  }
+  .hero h1 {
+    margin: 2px 0 0;
+    font-size: 1.85rem;
+    line-height: 1.3;
+    font-weight: 800;
+    letter-spacing: -.005em;
+  }
+  .hero h1 span {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: #d6e6dd;
+    margin-top: 2px;
+  }
+  .hero-meta {
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: .88rem;
+    font-weight: 600;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    white-space: nowrap;
+  }
+  .pill.gold { background: var(--teak); border-color: var(--teak); color: #fff; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 14px; flex-wrap: wrap;
+    padding: 14px 40px;
+    background: var(--forest-50);
+    border-bottom: 1px solid var(--line);
+  }
+  .segmented {
+    display: inline-flex;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 7px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .seg-btn:hover { color: var(--forest-800); }
+  .seg-btn.active { background: var(--forest-800); color: #fff; }
+  .seg-btn small { font-weight: 400; opacity: .75; margin-right: 4px; }
+
+  .toolbar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .hint { font-size: .88rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .hint svg { width: 15px; height: 15px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 0; cursor: pointer;
+    font: inherit; font-weight: 600; font-size: .95rem;
+    padding: 9px 18px;
+    border-radius: 999px;
+    transition: background .2s, transform .1s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn svg { width: 17px; height: 17px; }
+  .btn-primary { background: var(--teak); color: #fff; }
+  .btn-primary:hover { background: #8f6322; }
+  .btn-ghost { background: #fff; color: var(--forest-800); border: 1px dashed #9fb6aa; }
+  .btn-ghost:hover { background: var(--forest-50); border-style: solid; }
+
+  :focus-visible { outline: 3px solid #e0b25e; outline-offset: 2px; }
+
+  /* ---------- Sections ---------- */
+  .content { padding: 32px 40px 40px; }
+  section + section { margin-top: 40px; }
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--forest-900);
+  }
+  .section-head p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+  /* ---------- Process info ---------- */
+  .info {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .info-field { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .info-field:nth-child(odd) { border-right: 1px solid var(--line); }
+  .info-field.wide { grid-column: 1 / -1; border-right: 0; }
+  .info-field:last-child { border-bottom: 0; }
+  .info-label { font-size: .85rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .info-value { font-size: 1rem; }
+  .info-field.title { background: var(--forest-50); }
+  .info-field.title .info-value { font-size: 1.22rem; font-weight: 700; color: var(--forest-900); line-height: 1.5; }
+
+  .editable { outline: none; border-radius: 4px; transition: background .15s, box-shadow .15s; }
+  .editable:hover { background: #fffbea; }
+  .editable:focus { background: #fff6d1; box-shadow: 0 0 0 2px #edd48a; }
+
+  /* ---------- Turtle diagram ---------- */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .88rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .turtle {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1fr;
+    gap: 18px 34px;
+  }
+
+  .box {
+    --accent: var(--forest-700);
+    --tint: var(--forest-50);
+    --tint-strong: var(--forest-100);
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    display: flex; flex-direction: column;
+  }
+  .box.res  { --accent: var(--teak);   --tint: var(--teak-50);   --tint-strong: var(--teak-100); }
+  .box.ctrl { --accent: var(--indigo); --tint: var(--indigo-50); --tint-strong: var(--indigo-100); }
+
+  .box-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--tint);
+    border-bottom: 1px solid var(--line);
+  }
+  .box-icon {
+    flex: 0 0 auto;
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: var(--tint-strong);
+    color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .box-icon svg { width: 20px; height: 20px; }
+  .box-title { line-height: 1.3; }
+  .box-title b { display: block; font-size: 1.05rem; color: var(--ink); }
+  .box-title small { font-size: .84rem; color: var(--accent); font-weight: 600; }
+  .box-body { padding: 14px 16px 16px; font-size: .95rem; flex: 1; }
+
+  .box-body ul { list-style: none; margin: 0; padding: 0; }
+  .box-body li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 8px;
+  }
+  .box-body li:last-child { margin-bottom: 0; }
+  .box-body li::before {
+    content: "";
+    position: absolute; left: 2px; top: .62em;
+    width: 7px; height: 7px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: .7;
+  }
+  .box-body li strong { color: var(--ink); }
+  .role { display: block; font-weight: 700; }
+  .role-note { display: block; color: var(--muted); font-size: .9rem; }
+
+  /* KPI rows */
+  .box-body li.kpi { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .target {
+    flex: 0 0 auto;
+    font-size: .82rem; font-weight: 700;
+    color: var(--indigo);
+    background: var(--indigo-100);
+    padding: 1px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+
+  /* flow arrows: inputs → process → outputs */
+  .box.flow-in::after, .box.flow-out::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 26px; height: 26px;
+    margin-top: -13px;
+    border-radius: 50%;
+    background: var(--forest-700) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/15px no-repeat;
+    box-shadow: 0 0 0 4px #fff;
+    z-index: 2;
+  }
+  .box.flow-in::after  { right: -31px; }
+  .box.flow-out::before { left: -31px; }
+
+  /* the shell */
+  .shell {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    border-radius: var(--radius-lg);
+    background: var(--forest-50);
+    border: 2px solid var(--forest-800);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .shell-head {
+    background: var(--forest-800);
+    color: #fff;
+    padding: 16px 22px;
+    text-align: center;
+  }
+  .shell-head b { display: block; font-size: 1.2rem; }
+  .shell-head small { color: #cfe2d8; font-size: .9rem; }
+  .shell-body { padding: 22px 24px 10px; flex: 1; }
+
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    gap: 14px;
+    padding-bottom: 20px;
+  }
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 20px; top: 44px; bottom: 2px;
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--teak) 0 5px, transparent 5px 9px);
+  }
+  .step-num {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--teak);
+    color: var(--forest-900);
+    font-weight: 800; font-size: 1.1rem;
+    display: grid; place-items: center;
+  }
+  .step-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px 12px;
+  }
+  .step-en { font-size: .82rem; font-weight: 600; color: var(--teak); }
+  .step-title { font-weight: 700; font-size: 1.03rem; color: var(--forest-900); line-height: 1.4; }
+  .step-desc { margin-top: 4px; font-size: .94rem; color: #33413b; }
+
+  /* ---------- Audit findings ---------- */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr)) 1.6fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .stat b { font-size: 1.7rem; line-height: 1; font-weight: 800; }
+  .stat span { font-size: .9rem; color: var(--muted); line-height: 1.35; }
+  .stat.ok b { color: var(--ok); }
+  .stat.warn b { color: var(--warn); }
+  .stat.bad b { color: var(--bad); }
+  .verdict {
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--ok-bg); color: var(--ok);
+  }
+  .verdict small { font-size: .85rem; color: var(--muted); }
+  .verdict b { font-size: 1.05rem; }
+  .verdict.warn { background: var(--warn-bg); color: var(--warn); }
+  .verdict.bad { background: var(--bad-bg); color: var(--bad); }
+
+  .table-wrap { border: 1px solid var(--line); border-radius: var(--radius-md); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; min-width: 820px; }
+  thead th {
+    background: var(--forest-800);
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 14px;
+    font-size: .92rem;
+    line-height: 1.35;
+  }
+  thead th small { display: block; font-weight: 400; color: #bcd5c8; font-size: .8rem; }
+  tbody td { padding: 14px; vertical-align: top; border-top: 1px solid var(--line); }
+  tbody tr:nth-child(even) td { background: #fafcfb; }
+  td.num { width: 46px; text-align: center; font-weight: 800; color: var(--forest-700); font-size: 1.05rem; }
+  .trail-title { font-weight: 700; color: var(--forest-900); line-height: 1.45; }
+  .refs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .ref {
+    font-size: .78rem; font-weight: 600;
+    padding: 1px 8px; border-radius: 999px;
+    background: var(--forest-100); color: var(--forest-800);
+  }
+  td.evidence b { color: var(--forest-900); background: var(--teak-50); padding: 0 3px; border-radius: 3px; }
+
+  .status {
+    appearance: none; -webkit-appearance: none;
+    width: 100%;
+    font: inherit; font-size: .88rem; font-weight: 700;
+    padding: 7px 30px 7px 12px;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+    cursor: pointer;
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .status.C  { color: var(--ok);   background-color: var(--ok-bg); }
+  .status.O  { color: var(--warn); background-color: var(--warn-bg); }
+  .status.NC { color: var(--bad);  background-color: var(--bad-bg); }
+  .status option { color: var(--ink); background: #fff; }
+
+  td.ofi { color: #33413b; }
+  td.ofi::before {
+    content: "";
+    display: block;
+    width: 22px; height: 3px;
+    background: var(--teak);
+    border-radius: 2px;
+    margin-bottom: 8px;
+  }
+  .row-del {
+    border: 0; background: none; cursor: pointer;
+    color: #9aa8a1; font-size: .82rem; font: inherit; font-size: .82rem;
+    margin-top: 10px; padding: 0;
+  }
+  .row-del:hover { color: var(--bad); text-decoration: underline; }
+  .table-actions { margin-top: 14px; }
+
+  /* ---------- Signatures ---------- */
+  .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .sign {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 20px 24px 22px;
+    text-align: center;
+  }
+  .sign-role { font-weight: 700; color: var(--forest-900); }
+  .sign-role small { display: block; font-weight: 400; color: var(--muted); font-size: .88rem; }
+  .sign-line {
+    margin: 48px auto 6px;
+    width: 78%;
+    border-bottom: 1.5px dotted #8a9a92;
+  }
+  .sign-name { font-size: .95rem; }
+  .sign-pos { font-size: .9rem; color: var(--muted); }
+  .sign-date { margin-top: 12px; font-size: .9rem; color: var(--muted); }
+
+  /* ---------- Responsive ---------- */
+  @media screen and (max-width: 960px) {
+    .turtle { grid-template-columns: 1fr; }
+    .shell { grid-column: 1; grid-row: auto; order: -1; }
+    .box.flow-in::after, .box.flow-out::before { display: none; }
+    .summary { grid-template-columns: repeat(3, 1fr); }
+    .verdict { grid-column: 1 / -1; }
+  }
+  @media screen and (max-width: 680px) {
+    body { padding: 0; }
+    .page { border-radius: 0; }
+    .hero, .toolbar, .content { padding-left: 18px; padding-right: 18px; }
+    .hero h1 { font-size: 1.45rem; }
+    .hero-meta { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+    .info { grid-template-columns: 1fr; }
+    .info-field:nth-child(odd) { border-right: 0; }
+    .signs { grid-template-columns: 1fr; }
+    .segmented { border-radius: 14px; width: 100%; }
+    .seg-btn { width: 100%; text-align: left; border-radius: 10px; }
+    .summary { grid-template-columns: 1fr 1fr 1fr; }
+    .stat { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ---------- Print ---------- */
+  @page { size: A4 landscape; margin: 9mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html { font-size: 11px; }
+    body { background: #fff; padding: 0; font-size: 1rem; line-height: 1.45; }
+    .page { box-shadow: none; border-radius: 0; max-width: none; overflow: visible; }
+    .no-print { display: none !important; }
+    .hero { padding: 8px 14px; gap: 12px; }
+    .emblem { width: 40px; height: 40px; }
+    .emblem svg { width: 24px; height: 24px; }
+    .hero h1 { font-size: 1.35rem; }
+    .hero h1 span { font-size: .95rem; }
+    .hero-meta { flex-direction: row; }
+    .content { padding: 8px 0 0; }
+    section + section { margin-top: 10px; }
+    .section-head { margin-bottom: 6px; }
+    .section-head h2 { font-size: 1.1rem; }
+
+    /* page 1: header, process info and turtle on one sheet */
+    .info { grid-template-columns: 2.2fr 3fr 1fr; }
+    .info-field { padding: 5px 10px; border-bottom: 0; border-right: 1px solid var(--line); }
+    .info-field.title { grid-column: 1 / -1; border-bottom: 1px solid var(--line); border-right: 0; }
+    .info-field.title .info-value { font-size: 1.1rem; }
+    .info-field.wide:not(.title) { grid-column: 2; grid-row: 2; }
+    .info-field:last-child { border-right: 1px solid var(--line); }
+    .info-label { font-size: .82rem; margin: 0; }
+    .info-value { font-size: .95rem; }
+
+    .turtle { gap: 8px 28px; grid-template-columns: 1.2fr 1fr 1.2fr; line-height: 1.38; }
+    .box-head { padding: 5px 10px; gap: 8px; }
+    .box-icon { width: 26px; height: 26px; border-radius: 6px; }
+    .box-icon svg { width: 15px; height: 15px; }
+    .box-title b { display: inline; font-size: 1rem; margin-right: 6px; }
+    .box-body { padding: 7px 10px; font-size: .95rem; }
+    .box-body li { margin-bottom: 3px; padding-left: 14px; }
+    .box-body li::before { top: .55em; width: 6px; height: 6px; }
+    .role, .role-note { display: inline; }
+    .role::after { content: " – "; font-weight: 400; }
+    .shell-head { padding: 7px 12px; }
+    .shell-head b { font-size: 1.1rem; }
+    .shell-body { padding: 10px 14px 2px; }
+    .step { grid-template-columns: 30px 1fr; gap: 10px; padding-bottom: 8px; }
+    .step-num { width: 30px; height: 30px; font-size: .95rem; }
+    .step:not(:last-child)::before { left: 14px; top: 32px; }
+    .step-card { padding: 5px 10px 6px; }
+    .step-title { font-size: 1rem; }
+    .step-desc { margin-top: 1px; font-size: .93rem; }
+    .box.flow-in::after, .box.flow-out::before { width: 20px; height: 20px; margin-top: -10px; background-size: 12px; }
+    .box.flow-in::after { right: -24px; }
+    .box.flow-out::before { left: -24px; }
+
+    /* page 2: findings + signatures */
+    .audit { break-before: page; }
+    .summary { margin-bottom: 8px; }
+    .stat b { font-size: 1.4rem; }
+    tbody td { padding: 8px 10px; }
+    thead th { padding: 7px 10px; }
+    .sign { padding: 10px 18px 12px; break-inside: avoid; }
+    .sign-line { margin-top: 34px; }
+    .box, .step, tr { break-inside: avoid; }
+    .editable:hover { background: none; }
+    .status { border-width: 1px; background-image: none; padding-right: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="hero">
+    <div class="emblem" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l3.5 2v4L12 11 8.5 9V5z"/><path d="M8.5 9L5 11v4l3.5 2L12 15v-4"/><path d="M15.5 9L19 11v4l-3.5 2L12 15"/><path d="M8.5 17v2.5M15.5 17v2.5"/>
+      </svg>
+    </div>
+    <div class="hero-text">
+      <p class="hero-org">ศูนย์ศึกษาและพัฒนาชุมชนลำปาง · กรมการพัฒนาชุมชน กระทรวงมหาดไทย</p>
+      <h1>แบบฟอร์มการตรวจประเมินกระบวนการ
+        <span>Turtle Diagram Audit — การตรวจประเมินคุณภาพภายใน</span>
+      </h1>
+    </div>
+    <div class="hero-meta">
+      <span class="pill gold">ปีงบประมาณ พ.ศ. 2570</span>
+      <span class="pill" id="hero-date">ตรวจวันที่ 8 ธันวาคม 2569</span>
+    </div>
+  </header>
+
+  <div class="toolbar no-print">
+    <div class="segmented" role="tablist" aria-label="เลือกตัวอย่างกระบวนการ">
+      <button class="seg-btn active" id="btn-station" role="tab" onclick="switchCase('station')"><small>ตัวอย่างที่ 1</small>ฐานการเรียนรู้</button>
+      <button class="seg-btn" id="btn-curriculum" role="tab" onclick="switchCase('curriculum')"><small>ตัวอย่างที่ 2</small>มาตรฐานหลักสูตรฝึกอบรม</button>
+    </div>
+    <div class="toolbar-right">
+      <span class="hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        คลิกที่ข้อความเพื่อแก้ไขได้ทันที
+      </span>
+      <button class="btn btn-primary" onclick="window.print()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        พิมพ์ / บันทึก PDF
+      </button>
+    </div>
+  </div>
+
+  <main class="content">
+
+    <!-- ข้อมูลกระบวนการ (อ้างอิงแถว 14-16 ของ Template) -->
+    <section>
+      <div class="section-head">
+        <h2>ข้อมูลกระบวนการที่ตรวจ</h2>
+      </div>
+      <div class="info">
+        <div class="info-field title wide">
+          <div class="info-label">ชื่อกระบวนการ</div>
+          <div class="info-value editable" contenteditable="true" id="meta-process"></div>
+        </div>
+        <div class="info-field">
+          <div class="info-label">เจ้าของกระบวนการ</div>
+          <div class="info-value editable" contenteditable="true" id="meta-owner"></div>
+        </div>
+        <div class="info-field">
+          <div class="info-label">วันที่ตรวจประเมิน</div>
+          <div class="info-value editable" contenteditable="true" id="meta-date">8 ธันวาคม 2569<br>(ปีงบประมาณ พ.ศ. 2570)</div>
+        </div>
+        <div class="info-field wide">
+          <div class="info-label">วัตถุประสงค์</div>
+          <div class="info-value editable" contenteditable="true" id="meta-objective"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ผัง Turtle Diagram (อ้างอิงโครงสร้าง A2:E11 ของ Template) -->
+    <section class="turtle-sec">
+      <div class="section-head">
+        <h2>ผังกระบวนการ (Turtle Diagram)</h2>
+        <div class="legend">
+          <span><i style="background:var(--forest-700)"></i>รับเข้า–ส่งออก</span>
+          <span><i style="background:var(--teak)"></i>คนและทรัพยากร</span>
+          <span><i style="background:var(--indigo)"></i>การวัดผลและเกณฑ์</span>
+        </div>
+      </div>
+
+      <div class="turtle">
+        <!-- INPUTS (A2:A3) -->
+        <div class="box flow-in">
+          <div class="box-head">
+            <div class="box-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></div>
+            <div class="box-title"><b>รับอะไรเข้ามา</b><small>Inputs</small></div>
+          </div>
+          <div class="box-body editable" contenteditable="true" id="box-inputs"></div>
+        </div>
+
+        <!-- PROCESS (B2:D11) -->
+        <div class="shell">
+          <div class="shell-head">
+            <b>กระบวนการดำเนินงาน (Process)</b>
+            <small>ขั้นตอนหลักในการขับเคลื่อนงานตามมาตรฐาน</small>
+          </div>
+          <div class="shell-body editable" contenteditable="true" id="box-process"></div>
+        </div>
+
+        <!-- OUTPUTS (E2:E3) -->
+        <div class="box flow-out">
+          <div class="box-head">
+            <div class="box-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></div>
+            <div class="box-title"><b>ส่งมอบอะไรออกไป</b><small>Outputs</small></div>
+          </div>
+          <div class="box-body editable" contenteditable="true" id="box-outputs"></div>
+        </div>
+
+        <!-- WHO? (A5:A7) -->
+        <div class="box res">
+          <div class="box-head">
+            <div class="box-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="box-title"><b>ใครทำ</b><small>Who? · ผู้รับผิดชอบและสมรรถนะ</small></div>
+          </div>
+          <div class="box-body editable" contenteditable="true" id="box-who"></div>
+        </div>
+
+        <!-- MEASUREMENT? (E5:E7) -->
+        <div class="box ctrl">
+          <div class="box-head">
+            <div class="box-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></div>
+            <div class="box-title"><b>วัดผลอย่างไร</b><small>Measurement · ตัวชี้วัดและค่าเป้าหมาย</small></div>
+          </div>
+          <div class="box-body editable" contenteditable="true" id="box-measurement"></div>
+        </div>
+
+        <!-- WITH WHAT? (A9:A11) -->
+        <div class="box res">
+          <div class="box-head">
+            <div class="box-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg></div>
+            <div class="box-title"><b>ใช้อะไรทำ</b><small>With what? · ทรัพยากรและเครื่องมือ</small></div>
+          </div>
+          <div class="box-body editable" contenteditable="true" id="box-withwhat"></div>
+        </div>
+
+        <!-- HOW GOOD? (E9:E11) -->
+        <div class="box ctrl">
+          <div class="box-head">
+            <div class="box-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <div class="box-title"><b>เกณฑ์ที่ใช้ตัดสิน</b><small>How good? · ข้อกำหนดและมาตรฐาน</small></div>
+          </div>
+          <div class="box-body editable" contenteditable="true" id="box-howgood"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ตารางบันทึกผลการตรวจประเมิน -->
+    <section class="audit">
+      <div class="section-head">
+        <h2>บันทึกการตรวจติดตามและหลักฐานเชิงประจักษ์</h2>
+        <p>Audit Evidence &amp; Findings</p>
+      </div>
+
+      <div class="summary" id="summary">
+        <div class="stat ok"><b id="cnt-C">0</b><span>สอดคล้อง<br>(Conformity)</span></div>
+        <div class="stat warn"><b id="cnt-O">0</b><span>ผ่าน<br>มีข้อสังเกต</span></div>
+        <div class="stat bad"><b id="cnt-NC">0</b><span>ไม่สอดคล้อง<br>(NC)</span></div>
+        <div class="verdict" id="verdict"><small>สรุปผลภาพรวม</small><b id="verdict-text">-</b></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ข้อ</th>
+              <th style="width:22%">ประเด็นการตรวจ<small>Audit trail</small></th>
+              <th style="width:35%">หลักฐานเชิงประจักษ์ที่พบ<small>Objective evidence</small></th>
+              <th style="width:18%">ผลการประเมิน<small>Result</small></th>
+              <th style="width:25%">ข้อเสนอแนะ / โอกาสพัฒนา<small>OFI</small></th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-actions no-print">
+        <button class="btn btn-ghost" onclick="addRow()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          เพิ่มประเด็นการตรวจ
+        </button>
+      </div>
+    </section>
+
+    <!-- ลงนาม -->
+    <section>
+      <div class="signs">
+        <div class="sign">
+          <div class="sign-role">ผู้รับการตรวจ<small>Auditee</small></div>
+          <div class="sign-line"></div>
+          <div class="sign-name editable" contenteditable="true">( ...................................................... )</div>
+          <div class="sign-pos editable" contenteditable="true">หัวหน้างาน / ผู้รับผิดชอบกระบวนการ ศพช.ลำปาง</div>
+          <div class="sign-date">วันที่ ........ / ........ / ............</div>
+        </div>
+        <div class="sign">
+          <div class="sign-role">ผู้ตรวจประเมิน<small>Auditor</small></div>
+          <div class="sign-line"></div>
+          <div class="sign-name editable" contenteditable="true">( ...................................................... )</div>
+          <div class="sign-pos editable" contenteditable="true">คณะกรรมการตรวจประเมินคุณภาพภายใน ศพช.ลำปาง</div>
+          <div class="sign-date">วันที่ ........ / ........ / ............</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const auditData = {
+    station: {
+      processName: "การบริหารจัดการและให้บริการฐานการเรียนรู้ต้นแบบตามหลักปรัชญาของเศรษฐกิจพอเพียง (เช่น ฐานฅนเอาถ่าน / ฐานเกษตรอินทรีย์วิถีล้านนา)",
+      owner: "กลุ่มงานบริการทางวิชาการ และทีมวิทยากรประจำฐานการเรียนรู้ ศูนย์ศึกษาและพัฒนาชุมชนลำปาง",
+      objective: "เพื่อพัฒนาฐานการเรียนรู้ให้มีความพร้อม สมบูรณ์ เป็นแหล่งเรียนรู้มีชีวิต (Living Museum) และสามารถถ่ายทอดองค์ความรู้สู่กลุ่มเป้าหมายในพื้นที่ 8 จังหวัดภาคเหนือตอนบนได้อย่างมีประสิทธิภาพ",
+      inputs: [
+        "แผนปฏิบัติราชการและเป้าหมายการให้บริการ ศพช.ลำปาง",
+        "หนังสือขอเข้าศึกษาดูงาน / ตารางฝึกอบรมประจำรุ่น",
+        "ข้อมูลองค์ความรู้ภูมิปัญญาท้องถิ่นและปราชญ์ชาวบ้าน",
+        "ปัจจัยการผลิตทางการเกษตร เมล็ดพันธุ์ สารชีวภัณฑ์ (เชื้อราไมคอร์ไรซา/น้ำส้มควันไม้)",
+        "ข้อเสนอแนะจากการประเมินความพึงพอใจรุ่นที่ผ่านมา"
+      ],
+      steps: [
+        { en: "Plan & Prepare", title: "การวางแผนและเตรียมความพร้อมพื้นที่",
+          desc: "สำรวจความพร้อมกายภาพของฐานฯ ป้ายสื่อความหมาย วัสดุสาธิต และความปลอดภัยก่อนรับคณะศึกษาดูงานล่วงหน้าอย่างน้อย 3 วัน" },
+        { en: "Design", title: "การออกแบบกิจกรรมและสื่อการเรียนรู้",
+          desc: "จัดทำแผนการสอนฐานฯ (Lesson Plan) เน้นการลงมือปฏิบัติจริง (Action Learning) ผสมผสานสื่อดิจิทัล/QR Code" },
+        { en: "Operate", title: "การถ่ายทอดองค์ความรู้และสาธิตปฏิบัติ",
+          desc: "ทีมวิทยากรและปราชญ์ชาวบ้านบรรยาย สาธิต และให้ผู้เรียนฝึกปฏิบัติจริงในฐานฯ ตามเวลาที่กำหนด" },
+        { en: "Evaluate & Maintain", title: "การประเมินผลและบำรุงรักษาฐานฯ",
+          desc: "เก็บข้อมูลความพึงพอใจ ถอดบทเรียนหลังจบกิจกรรม (AAR) และบำรุงรักษาฐานฯ ให้พร้อมใช้งานต่อเนื่อง" }
+      ],
+      outputs: [
+        "ผู้เข้าอบรม/ศึกษาดูงานมีความรู้ ทักษะ และทัศนคติที่ดีในการพึ่งตนเอง",
+        "ฐานการเรียนรู้มีสภาพพร้อมใช้งาน สะอาด ปลอดภัย และสวยงาม",
+        "สื่อองค์ความรู้ดิจิทัล / คู่มือประจำฐานการเรียนรู้",
+        "รายงานผลการให้บริการฐานการเรียนรู้และสรุปผลความพึงพอใจ"
+      ],
+      who: [
+        { role: "ทีมวิทยากร ศพช.ลำปาง", note: "ผ่านการพัฒนาทักษะการเป็นวิทยากรกระบวนการ (Facilitator)" },
+        { role: "ปราชญ์ชุมชน / วิทยากรภูมิปัญญา", note: "ผู้เชี่ยวชาญเฉพาะด้าน" },
+        { role: "เจ้าหน้าที่ดูแลพื้นที่", note: "ดูแลบำรุงรักษาแปลงและวัสดุอุปกรณ์" }
+      ],
+      kpis: [
+        { text: "ร้อยละความพึงพอใจของผู้เข้าเรียนรู้ในฐานฯ", target: "≥ 85%" },
+        { text: "ความรู้ความเข้าใจที่เพิ่มขึ้นหลังการเรียนรู้ (Post-test สูงกว่า Pre-test)", target: "≥ 80%" },
+        { text: "ความพร้อมของฐานการเรียนรู้ตามเกณฑ์มาตรฐาน ศพช.", target: "ผ่าน 100%" },
+        { text: "จำนวนผู้เข้ามาใช้บริการเรียนรู้", target: "ตามเป้ารายไตรมาส" }
+      ],
+      withwhat: [
+        "พื้นที่ฐานการเรียนรู้จริงภายใน ศพช.ลำปาง",
+        "เครื่องมือเกษตร เตาเผาถ่านไร้ควัน วัสดุสาธิต",
+        "สื่อดิจิทัล คลิปวิดีโอ QR Code และระบบประเมินผลออนไลน์ (Dashboard)",
+        "งบประมาณบำรุงรักษาฐานการเรียนรู้"
+      ],
+      howgood: [
+        "มาตรฐานการบริหารจัดการศูนย์ศึกษาและพัฒนาชุมชน (กรมการพัฒนาชุมชน)",
+        "หลักปรัชญาของเศรษฐกิจพอเพียง (3 ห่วง 2 เงื่อนไข)",
+        "มาตรฐานความปลอดภัย อาชีวอนามัย และสิ่งแวดล้อมในพื้นที่ฝึกปฏิบัติ",
+        "คู่มือการปฏิบัติงาน (SOP) ประจำฐานการเรียนรู้"
+      ],
+      auditRows: [
+        {
+          title: "ความพร้อมของกายภาพและสื่อประจำฐาน", refs: ["With what", "How good"],
+          evidence: "ตรวจพื้นที่ฐานฯ พบป้าย QR Code เชื่อมโยงวิดีโอสาธิตครบถ้วน มีการคัดแยกขยะและจัดเก็บอุปกรณ์เป็นระเบียบ แต่<b>พบป้ายชื่อพันธุ์ไม้บางจุดสีซีดจาง</b>",
+          status: "O",
+          ofi: "ควรจัดทำป้ายชื่อพันธุ์ไม้และป้ายบอกขั้นตอนด้วยวัสดุทนแดดทนฝนเพิ่มเติม"
+        },
+        {
+          title: "สมรรถนะวิทยากรและกระบวนการถ่ายทอด", refs: ["Who", "Process"],
+          evidence: "มีแผนการสอนฐานฯ (Lesson Plan) ระบุเวลาและสื่อชัดเจน ทีมวิทยากรทำงานร่วมกับปราชญ์ชาวบ้าน เน้นให้ผู้เรียน<b>ลงมือปฏิบัติจริง 70% บรรยาย 30%</b>",
+          status: "C",
+          ofi: "รักษามาตรฐานการมีส่วนร่วม และควรบันทึกคลิปสั้นสรุปเทคนิคไว้เผยแพร่ออนไลน์"
+        },
+        {
+          title: "การวัดผลและติดตามการนำไปใช้", refs: ["Measurement", "Outputs"],
+          evidence: "มีแบบประเมินความพึงพอใจออนไลน์ (Dashboard) ผลเฉลี่ยอยู่ที่ <b>91.40%</b> ผู้เรียนมีคะแนน Post-test สูงขึ้น<b>ร้อยละ 82.50</b>",
+          status: "C",
+          ofi: "เพิ่มช่องทางการติดตามผลหลังกลับไปขยายผลในชุมชน (Follow-up 3 เดือน)"
+        }
+      ]
+    },
+
+    curriculum: {
+      processName: "การออกแบบและจัดฝึกอบรมตามมาตรฐานหลักสูตรพัฒนาอาชีพและสร้างผู้นำการเปลี่ยนแปลง (เช่น หลักสูตรปลูกข้าวอินทรีย์วิถีล้านนา / หลักสูตร AI ผู้ช่วยอัจฉริยะ)",
+      owner: "กลุ่มงานวิชาการและพัฒนาหลักสูตร / คณะทำงานบริหารจัดการฝึกอบรม ศพช.ลำปาง",
+      objective: "เพื่อควบคุมคุณภาพการออกแบบหลักสูตร กระบวนการจัดการเรียนรู้ และการวัดประเมินผลผู้เข้ารับการฝึกอบรมให้เป็นไปตามมาตรฐานของกรมการพัฒนาชุมชนและเกิดผลสัมฤทธิ์ในการพัฒนาอาชีพ",
+      inputs: [
+        "นโยบายกรมการพัฒนาชุมชน และยุทธศาสตร์กลุ่มจังหวัดภาคเหนือตอนบน",
+        "ผลการสำรวจความต้องการพัฒนาศักยภาพ (Training Needs Assessment: TNA)",
+        "โครงสร้างหลักสูตรกลางและกรอบสมรรถนะผู้เรียน",
+        "รายชื่อกลุ่มเป้าหมายผู้เข้ารับการฝึกอบรมจากสำนักงานพัฒนาชุมชนจังหวัด"
+      ],
+      steps: [
+        { en: "Curriculum Design", title: "การวิเคราะห์และออกแบบหลักสูตร",
+          desc: "กำหนดวัตถุประสงค์เชิงพฤติกรรม โครงสร้างรายวิชา ตารางฝึกอบรม และเกณฑ์การจบหลักสูตรให้สอดคล้องกับกลุ่มเป้าหมาย" },
+        { en: "Resource Preparation", title: "การคัดเลือกวิทยากรและเตรียมสื่อ",
+          desc: "เชิญวิทยากรผู้เชี่ยวชาญ จัดทำคู่มือผู้เรียน ใบงาน และระบบลงทะเบียน/ทดสอบออนไลน์" },
+        { en: "Training Delivery", title: "การดำเนินการฝึกอบรมและฝึกปฏิบัติ",
+          desc: "จัดกิจกรรมตามตารางฝึกอบรม ควบคุมเวลา สังเกตพฤติกรรม และจัดทำ Workshop เชิงปฏิบัติการ" },
+        { en: "Assessment & Report", title: "การวัดผล ประเมินผล และรายงานผล",
+          desc: "ประเมินผล 4 ด้าน (ปฏิกิริยา การเรียนรู้ พฤติกรรม ผลลัพธ์) ออกวุฒิบัตร และสรุปรายงานผลโครงการ" }
+      ],
+      outputs: [
+        "หลักสูตรฝึกอบรมและคู่มือประกอบการอบรมที่มีมาตรฐาน",
+        "ผู้สำเร็จการฝึกอบรมที่ได้รับวุฒิบัตรและมีแผนปฏิบัติการ (Action Plan) รายบุคคล/กลุ่ม",
+        "ฐานข้อมูลผู้ผ่านการฝึกอบรมและคลังสื่อการเรียนรู้ออนไลน์",
+        "รายงานผลการประเมินโครงการฝึกอบรมและข้อเสนอแนะเชิงนโยบาย"
+      ],
+      who: [
+        { role: "นักทรัพยากรบุคคล / นักวิชาการพัฒนาชุมชน", note: "ผู้บริหารจัดการหลักสูตร (Course Manager)" },
+        { role: "ทีมวิทยากร ศพช.ลำปาง และวิทยากรภายนอก", note: "มีคุณวุฒิและประสบการณ์ตรงตามรายวิชา" },
+        { role: "เจ้าหน้าที่บันทึกข้อมูลและประเมินผล", note: "ดูแลระบบวัดผล" }
+      ],
+      kpis: [
+        { text: "เวลาเรียนของผู้เข้ารับการฝึกอบรม (เทียบกับเวลาทั้งหมด)", target: "≥ 80%" },
+        { text: "ผู้เรียนผ่านเกณฑ์การประเมินความรู้และทักษะปฏิบัติ", target: "≥ 80%" },
+        { text: "ความพึงพอใจต่อหลักสูตรและวิทยากร", target: "≥ 85%" },
+        { text: "ผู้ผ่านการอบรมนำความรู้ไปประยุกต์ใช้สร้างรายได้/ลดรายจ่ายในครัวเรือน", target: "≥ 75%" }
+      ],
+      withwhat: [
+        "ห้องประชุมฝึกอบรม ระบบโสตทัศนูปกรณ์ อินเทอร์เน็ตความเร็วสูง",
+        "ชุดฝึกปฏิบัติ / เครื่องมือ AI / วัสดุฝึกอาชีพตามหลักสูตร",
+        "ระบบลงทะเบียน แบบทดสอบ Pre-Post test และ Dashboard สรุปผลรายรุ่น",
+        "งบประมาณโครงการฝึกอบรมตามระเบียบทางราชการ"
+      ],
+      howgood: [
+        "เกณฑ์มาตรฐานหลักสูตรฝึกอบรม กรมการพัฒนาชุมชน (พช.)",
+        "แนวทางการประเมินผลการฝึกอบรมตามหลัก Kirkpatrick Model (4 ระดับ)",
+        "ระเบียบกระทรวงการคลังว่าด้วยค่าใช้จ่ายในการฝึกอบรมฯ",
+        "ข้อกำหนดจริยธรรมข้าราชการกรมการพัฒนาชุมชน พ.ศ. 2564"
+      ],
+      auditRows: [
+        {
+          title: "ความครบถ้วนของเอกสารหลักสูตร", refs: ["Inputs", "Process"],
+          evidence: "ตรวจสอบแฟ้มหลักสูตร พบโครงสร้างหลักสูตร คำอธิบายรายวิชา ตารางสอน และแผนการสอน (Lesson Plan) <b>ครบถ้วน</b> สอดคล้องกับจำนวนชั่วโมงที่กำหนด (เช่น 3 ชม. / 12 ชม.)",
+          status: "C",
+          ofi: "ควรระบุการเทียบเคียงทักษะดิจิทัลหรือมาตรฐานอาชีพเพิ่มเติมในคำอธิบายหลักสูตร"
+        },
+        {
+          title: "คุณสมบัติวิทยากรและการคุมชั้นเรียน", refs: ["Who", "Process"],
+          evidence: "มีประวัติวิทยากร (CV) แนบในแฟ้มหลักสูตร มีใบลงเวลาเรียนเช้า-บ่ายครบถ้วน ผู้เรียนเข้าเรียน <b>100% ของเป้าหมาย</b>",
+          status: "C",
+          ofi: "จัดทำคลังประวัติวิทยากรในรูปแบบฐานข้อมูลดิจิทัลเพื่อความสะดวกในการสืบค้น"
+        },
+        {
+          title: "ระบบการวัดผลและเกณฑ์การจบหลักสูตร", refs: ["Measurement", "How good"],
+          evidence: "ใช้ระบบทดสอบ Pre-test / Post-test และแบบประเมินความพึงพอใจผ่านเว็บแอปพลิเคชัน แสดงผลแบบ Real-time <b>พบข้อสอบบางข้อมีความยากง่ายไม่สมดุล</b>",
+          status: "O",
+          ofi: "ควรทบทวนค่าความเที่ยงตรง (IOC) ของแบบทดสอบก่อนนำมาใช้ในรุ่นถัดไป"
+        }
+      ]
+    }
+  };
+
+  const STATUS = [
+    { key: "C",  label: "✓ สอดคล้อง" },
+    { key: "O",  label: "! มีข้อสังเกต" },
+    { key: "NC", label: "✕ ไม่สอดคล้อง (NC)" }
+  ];
+
+  const list = items => `<ul>${items.map(t => `<li>${t}</li>`).join("")}</ul>`;
+
+  function renderSteps(steps) {
+    return `<ol class="steps">${steps.map((s, i) => `
+      <li class="step">
+        <div class="step-num">${i + 1}</div>
+        <div class="step-card">
+          <div class="step-en">${s.en}</div>
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.desc}</div>
+        </div>
+      </li>`).join("")}</ol>`;
+  }
+
+  function rowHTML(row) {
+    const refs = (row.refs || []).map(r => `<span class="ref">${r}</span>`).join("");
+    const opts = STATUS.map(s => `<option value="${s.key}" ${s.key === row.status ? "selected" : ""}>${s.label}</option>`).join("");
+    return `
+      <td class="num"></td>
+      <td>
+        <div class="trail-title editable" contenteditable="true">${row.title}</div>
+        <div class="refs editable" contenteditable="true">${refs}</div>
+      </td>
+      <td class="evidence editable" contenteditable="true">${row.evidence}</td>
+      <td>
+        <select class="status ${row.status}" aria-label="ผลการประเมิน" onchange="this.className='status '+this.value; updateSummary();">${opts}</select>
+        <button class="row-del no-print" onclick="removeRow(this)">ลบประเด็นนี้</button>
+      </td>
+      <td class="ofi editable" contenteditable="true">${row.ofi}</td>`;
+  }
+
+  function appendRow(row) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = rowHTML(row);
+    document.getElementById("audit-tbody").appendChild(tr);
+  }
+
+  function addRow() {
+    appendRow({ title: "ประเด็นการตรวจใหม่", refs: [], evidence: "บันทึกหลักฐานที่พบ…", status: "C", ofi: "ข้อเสนอแนะ…" });
+    refreshTable();
+  }
+
+  function removeRow(btn) {
+    btn.closest("tr").remove();
+    refreshTable();
+  }
+
+  function refreshTable() {
+    document.querySelectorAll("#audit-tbody td.num").forEach((td, i) => td.textContent = i + 1);
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const counts = { C: 0, O: 0, NC: 0 };
+    document.querySelectorAll("#audit-tbody select.status").forEach(s => counts[s.value]++);
+    Object.keys(counts).forEach(k => document.getElementById("cnt-" + k).textContent = counts[k]);
+
+    const v = document.getElementById("verdict");
+    const t = document.getElementById("verdict-text");
+    v.className = "verdict";
+    if (counts.NC > 0)      { v.classList.add("bad");  t.textContent = `พบข้อบกพร่อง ${counts.NC} ประเด็น ต้องดำเนินการแก้ไข (CAR)`; }
+    else if (counts.O > 0)  { v.classList.add("warn"); t.textContent = "ผ่านการตรวจประเมิน มีข้อสังเกตที่ควรปรับปรุง"; }
+    else if (counts.C > 0)  { t.textContent = "สอดคล้องตามเกณฑ์ทุกประเด็น"; }
+    else                    { t.textContent = "ยังไม่มีประเด็นการตรวจ"; }
+  }
+
+  function switchCase(type) {
+    const d = auditData[type];
+    ["station", "curriculum"].forEach(k => {
+      const b = document.getElementById("btn-" + k);
+      b.classList.toggle("active", k === type);
+      b.setAttribute("aria-selected", k === type);
+    });
+
+    document.getElementById("meta-process").textContent = d.processName;
+    document.getElementById("meta-owner").textContent = d.owner;
+    document.getElementById("meta-objective").textContent = d.objective;
+
+    document.getElementById("box-inputs").innerHTML = list(d.inputs);
+    document.getElementById("box-process").innerHTML = renderSteps(d.steps);
+    document.getElementById("box-outputs").innerHTML = list(d.outputs);
+    document.getElementById("box-who").innerHTML =
+      `<ul>${d.who.map(w => `<li><span class="role">${w.role}</span><span class="role-note">${w.note}</span></li>`).join("")}</ul>`;
+    document.getElementById("box-measurement").innerHTML =
+      `<ul>${d.kpis.map(k => `<li class="kpi"><span>${k.text}</span><span class="target">${k.target}</span></li>`).join("")}</ul>`;
+    document.getElementById("box-withwhat").innerHTML = list(d.withwhat);
+    document.getElementById("box-howgood").innerHTML = list(d.howgood);
+
+    document.getElementById("audit-tbody").innerHTML = "";
+    d.auditRows.forEach(appendRow);
+    refreshTable();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => switchCase("station"));
+</script>
+
+</body>
+</html>
